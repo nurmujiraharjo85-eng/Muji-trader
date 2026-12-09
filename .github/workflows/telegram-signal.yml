@@ -1,13 +1,12 @@
-
 name: Send Telegram Signal
 
 on:
   workflow_dispatch:
     inputs:
       message:
-        description: "Pesan sinyal atau notifikasi XAUUSD"
+        description: "Pesan sinyal XAUUSD"
         required: false
-        default: "Test sinyal XAUUSD dari GitHub Actions (Muji-trader)."
+        default: "Test sinyal XAUUSD dari GitHub Actions."
         type: string
   schedule:
     - cron: "0 * * * *"
@@ -23,18 +22,15 @@ jobs:
           CUSTOM_MSG: ${{ github.event.inputs.message }}
         run: |
           if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
-            echo "Error: TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum diset di Secrets."
+            echo "Error: Secret token atau chat ID kosong."
             exit 1
           fi
-
-          TEXT="${CUSTOM_MSG:-Update sinyal dari workflow Muji-trader}"
-
+          MSG="${CUSTOM_MSG:-Update sinyal dari Muji-trader}"
           curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
             -d "chat_id=${CHAT_ID}" \
-            --data-urlencode "text=${TEXT}" | grep -q '"ok":true' || {
+            --data-urlencode "text=${MSG}" | grep -q '"ok":true' || {
             echo "Gagal mengirim pesan ke Telegram."
             exit 1
           }
-
           echo "Pesan berhasil dikirim ke Telegram."
           
