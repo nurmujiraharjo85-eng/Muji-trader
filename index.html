@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard Sinyal Trading XAUUSD dengan chart interaktif TF M1, M5, M15, H1, indikator EMA 9 & EMA 21, POI Supply & Demand Zone, serta Zona Entry, SL, TP1, TP2, TP3.">
+    <meta name="keywords" content="XAUUSD, Chart, M1, M5, M15, H1, EMA 9, EMA 21, POI Supply, POI Demand, Entry, SL, TP1, TP2, TP3">
+    <meta name="author" content="XAUUSD Trading System">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+
+    <title>XAUUSD Signal Dashboard — Chart M1/M5/M15/H1, EMA 9/21 & POI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2128;
+            --border-color: #30363d;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent-gold: #f0b90b;
+            --ema9-color: #38bdf8;
+            --ema21-color: #f59e0b;
+            --entry-color: #facc15;
+            --buy-color: #0ecb81;
+            --sell-color: #f6465d;
+            --supply-zone: rgba(246, 70, 93, 0.16);
+            --demand-zone: rgba(14, 203, 129, 0.16);
+            --telegram-blue: #0088cc;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 14px;
+            line-height: 1.45;
+        }
+
+        .container {
+            max-width: 1420px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--accent-gold), #d4940a);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: #000;
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            color: var(--accent-gold);
+            margin: 0;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--buy-color);
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.offline {
+            background: var(--sell-color);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        .github-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .github-btn:hover {
+            background: var(--border-color);
+        }
+
+        .price-display {
+            background: var(--bg-secondary);
+            padding: 16px 18px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .price-main {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .price-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+
+        .price-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--accent-gold);
+            font-family: 'Courier New', monospace;
+        }
+
+        .price-change {
+            font-size: 14px;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+
+        .price-change.up { color: var(--buy-color); }
+        .price-change.down { color: var(--sell-color); }
+
+        .price-submeta {
+            margin-top: 5px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .legend-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+        }
+
+        .dot-ema9 { width: 8px; height: 8px; border-radius: 50%; background: var(--ema9-color); }
+        .dot-ema21 { width: 8px; height: 8px; border-radius: 50%; background: var(--ema21-color); }
+        .dot-sup { width: 8px; height: 8px; border-radius: 50%; background: var(--sell-color); }
+        .dot-dem { width: 8px; height: 8px; border-radius: 50%; background: var(--buy-color); }
+        .dot-entry { width: 8px; height: 8px; border-radius: 50%; background: var(--entry-color); }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+
+        .chart-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chart-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .controls-cluster {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .tf-group, .toggle-group {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .tf-btn, .toggle-btn {
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+        }
+
+        .tf-btn.active {
+            border-color: var(--accent-gold);
+            color: #000000;
+            background: var(--accent-gold);
+        }
+
+        .toggle-btn.active {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            background: rgba(240, 185, 11, 0.14);
+        }
+
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            min-height: 360px;
+            height: 360px;
+            background: #0b0f14;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        canvas#xauChart {
+            display: block;
+            width: 100%;
+            height: 360px;
+        }
+
+        .chart-readout {
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-badge {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-buy {
+            background: rgba(14, 203, 129, 0.16);
+            color: var(--buy-color);
+        }
+
+        .badge-sell {
+            background: rgba(246, 70, 93, 0.16);
+            color: var(--sell-color);
+        }
+
+        .badge-neutral {
+            background: rgba(240, 185, 11, 0.16);
+            color: var(--accent-gold);
+        }
+
+        .level-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .level-row:last-child {
+            border-bottom: none;
+        }
+
+        .level-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .level-value {
+            font-weight: bold;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .level-entry { color: var(--entry-color); }
+        .level-sl { color: var(--sell-color); }
+        .level-tp1, .level-tp2, .level-tp3 { color: var(--buy-color); }
+        .level-lot { color: var(--accent-gold); font-size: 16px; }
+
+        .ema-stat-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 11px;
+            margin-bottom: 10px;
+        }
+
+        .ema-stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .ema-name { font-size: 13px; font-weight: 700; }
+        .ema9-text { color: var(--ema9-color); }
+        .ema21-text { color: var(--ema21-color); }
+
+        .ema-val {
+            font-family: 'Courier New', monospace;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .ema-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .cross-banner {
+            padding: 9px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .zone-box {
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 9px;
+            border-left: 4px solid;
+        }
+
+        .zone-box:last-child { margin-bottom: 0; }
+
+        .zone-supply {
+            background: var(--supply-zone);
+            border-color: var(--sell-color);
+        }
+
+        .zone-demand {
+            background: var(--demand-zone);
+            border-color: var(--buy-color);
+        }
+
+        .zone-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+
+        .zone-title { font-size: 12px; font-weight: bold; }
+
+        .zone-tag {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(13, 17, 23, 0.7);
+            color: var(--text-primary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .zone-range {
+            font-size: 13px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        .zone-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .calc-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .calc-field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .calc-field label { font-size: 11px; color: var(--text-secondary); }
+
+        .calc-input {
+            padding: 6px 8px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .history-list {
+            max-height: 185px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 9px;
+            background: var(--bg-secondary);
+            border-radius: 7px;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .history-time { color: var(--text-secondary); font-size: 11px; }
+
+        .telegram-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--telegram-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .telegram-btn:hover { background: #006699; }
+
+        .telegram-status {
+            margin-top: 7px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            min-height: 16px;
+        }
+
+        .settings-panel {
+            background: var(--bg-secondary);
+            padding: 16px 18px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .settings-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--accent-gold);
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .setting-label { font-size: 12px; color: var(--text-secondary); }
+
+        .setting-input {
+            padding: 7px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        .feed-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .feed-btn {
+            padding: 7px 13px;
+            background: var(--bg-card);
+            border: 1px solid var(--accent-gold);
+            border-radius: 6px;
+            color: var(--accent-gold);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .feed-note { font-size: 12px; color: var(--text-secondary); }
+
+        .disclaimer {
+            background: rgba(246, 70, 93, 0.1);
+            border: 1px solid var(--sell-color);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-top: 14px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .disclaimer strong { color: var(--sell-color); }
+
+        .footer {
+            text-align: center;
+            padding: 14px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 20px;
+        }
+
+        .footer a { color: var(--accent-gold); text-decoration: none; }
+
+        @media (max-width: 768px) {
+            .price-value { font-size: 26px; }
+            .canvas-wrap, canvas#xauChart { min-height: 310px; height: 310px; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">XAU</div>
+                <div class="logo-text">
+                    <h1>XAUUSD Signal Dashboard</h1>
+                    <p>Chart M1/M5/M15/H1 • EMA 9 & EMA 21 • POI Supply & Demand • Entry, SL, TP1–TP3</p>
+                </div>
+            </div>
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">MT5 Price Sync Active</span>
+                </div>
+                <div class="status-item">
+                    <span id="currentTime">--:--:--</span>
+                </div>
+                <a href="https://github.com/yourusername/xauusd-trading-dashboard" target="_blank" rel="noopener noreferrer" class="github-btn">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                    </svg>
+                    GitHub Repo
+                </a>
+            </div>
+        </div>
+
+        <div class="price-display">
+            <div class="price-main">
+                <div class="price-label" id="priceSourceLabel">XAUUSD Price (MT5 M15 Reference)</div>
+                <div>
+                    <span class="price-value" id="currentPrice">3785.56</span>
+                    <span class="price-change up" id="priceChange">+33.66 (+0.90%)</span>
+                </div>
+                <div class="price-submeta" id="mt5QuoteMeta">Bid: 3785.56 • Ask: 3785.94 • Spread: 38 pts ($0.38)</div>
+                <div class="legend-row">
+                    <span class="legend-chip"><span class="dot-ema9"></span><span id="ema9TopBadge">EMA 9: 3780.40</span></span>
+                    <span class="legend-chip"><span class="dot-ema21"></span><span id="ema21TopBadge">EMA 21: 3774.20</span></span>
+                    <span class="legend-chip"><span class="dot-sup"></span>POI Supply</span>
+                    <span class="legend-chip"><span class="dot-dem"></span>POI Demand</span>
+                    <span class="legend-chip"><span class="dot-entry"></span>Entry / SL / TP1–TP3</span>
+                </div>
+            </div>
+            <div class="price-main" style="text-align: right;">
+                <div class="price-label">Active Signal & POI Status</div>
+                <div style="font-size: 26px; font-weight: bold;" id="currentSignal">
+                    <span style="color: var(--sell-color);">▼ SELL (POI SUPPLY)</span>
+                </div>
+                <div class="price-submeta" id="poiProximityMeta">Harga menguji Supply Zone • Pantau konfirmasi EMA 9/21</div>
+            </div>
+        </div>
+
+        <!-- CHART INTERAKTIF DENGAN TOMBOL TF M1, M5, M15, H1 -->
+        <div class="chart-card">
+            <div class="chart-toolbar">
+                <div class="chart-title-group">
+                    <span class="chart-title" id="chartHeading">📉 XAUUSD M15 Chart — EMA 9/21, POI Supply/Demand & Trade Levels</span>
+                    <span class="card-badge badge-neutral" id="chartTfBadge">TF M15</span>
+                </div>
+                <div class="controls-cluster">
+                    <div class="tf-group" role="group" aria-label="Timeframe Selector">
+                        <button type="button" class="tf-btn" data-tf="M1" id="btnTfM1">M1</button>
+                        <button type="button" class="tf-btn" data-tf="M5" id="btnTfM5">M5</button>
+                        <button type="button" class="tf-btn active" data-tf="M15" id="btnTfM15">M15</button>
+                        <button type="button" class="tf-btn" data-tf="H1" id="btnTfH1">H1</button>
+                    </div>
+                    <div class="toggle-group">
+                        <button type="button" class="toggle-btn active" id="btnShowEma">EMA 9 & 21</button>
+                        <button type="button" class="toggle-btn active" id="btnShowPoi">POI Supply/Demand</button>
+                        <button type="button" class="toggle-btn active" id="btnShowLevels">Entry / SL / TP1–TP3</button>
+                    </div>
+                </div>
+            </div>
+            <div class="canvas-wrap" id="chartWrap">
+                <canvas id="xauChart"></canvas>
+            </div>
+            <div class="chart-readout" id="chartReadout">
+                <span id="chartHoverInfo">TF M15 • Sentuh atau arahkan kursor pada candle untuk detail OHLC & EMA</span>
+                <span id="chartLevelSummary">Entry: 3784.50-3787.50 | SL: 3795.50 | TP1: 3777.00 | TP2: 3768.50 | TP3: 3758.00</span>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- CARD 1: ZONA ENTRY, SL, TP1, TP2, TP3 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">🎯 Zona Entry, SL & TP1–TP3</div>
+                    <div class="card-badge badge-sell" id="signalBadge">SELL SETUP</div>
+                </div>
+                <div class="level-row">
+                    <div class="level-label">📍 Zona Entry</div>
+                    <div class="level-value level-entry" id="entryPrice">3784.50 - 3787.50</div>
+                </div>
+                <div class="level-row">
+                    <div class="level-label">🛑 Stop Loss (SL)</div>
+                    <div class="level-value level-sl" id="slPrice">3795.50</div>
+                </div>
+                <div class="level-row">
+                    <div class="level-label">✅ Take Profit 1 (TP1)</div>
+                    <div class="level-value level-tp1" id="tp1Price">3777.00</div>
+                </div>
+                <div class="level-row">
+                    <div class="level-label">✅ Take Profit 2 (TP2)</div>
+                    <div class="level-value level-tp2" id="tp2Price">3768.50</div>
+                </div>
+                <div class="level-row">
+                    <div class="level-label">✅ Take Profit 3 (TP3)</div>
+                    <div class="level-value level-tp3" id="tp3Price">3758.00</div>
+                </div>
+            </div>
+
+            <!-- CARD 2: INDIKATOR EMA 9 & EMA 21 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📈 Indikator EMA 9 & EMA 21</div>
+                    <div class="card-badge badge-neutral" id="emaCrossBadge">CROSS MONITOR</div>
+                </div>
+                <div class="ema-stat-box">
+                    <div class="ema-stat-top">
+                        <span class="ema-name ema9-text">EMA <span id="emaFastLabel">9</span> (Fast Momentum)</span>
+                        <span class="ema-val ema9-text" id="ema9Value">3780.40</span>
+                    </div>
+                    <div class="ema-meta">
+                        <span id="ema9DistText">Jarak ke harga: +5.16</span>
+                        <span id="ema9SlopeText">Posisi: Harga di atas EMA 9</span>
+                    </div>
+                </div>
+                <div class="ema-stat-box">
+                    <div class="ema-stat-top">
+                        <span class="ema-name ema21-text">EMA <span id="emaSlowLabel">21</span> (Dynamic Trend)</span>
+                        <span class="ema-val ema21-text" id="ema21Value">3774.20</span>
+                    </div>
+                    <div class="ema-meta">
+                        <span id="ema21DistText">Jarak ke harga: +11.36</span>
+                        <span id="ema21SpreadText">Gap EMA 9/21: +6.20</span>
+                    </div>
+                </div>
+                <div class="cross-banner" id="emaCrossStatus">
+                    ⚡ EMA 9 di atas EMA 21 (+6.20 pts) — Pantau reaksi POI Supply
+                </div>
+            </div>
+
+            <!-- CARD 3: POI SUPPLY & DEMAND -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">🧱 POI Supply & Demand Zone</div>
+                    <div class="card-badge badge-neutral" id="poiTfBadge">MT5 M15 POI</div>
+                </div>
+                <div class="zone-box zone-supply">
+                    <div class="zone-header">
+                        <span class="zone-title">🔴 Major POI Supply (Resistance)</span>
+                        <span class="zone-tag">STRONG</span>
+                    </div>
+                    <div class="zone-range" id="supplyZone1">3796.00 - 3805.60</div>
+                    <div class="zone-desc">Area distribusi atas chart MT5</div>
+                </div>
+                <div class="zone-box zone-supply">
+                    <div class="zone-header">
+                        <span class="zone-title">🔴 Intraday POI Supply (Entry Area)</span>
+                        <span class="zone-tag">ACTIVE</span>
+                    </div>
+                    <div class="zone-range" id="supplyZone2">3784.50 - 3790.20</div>
+                    <div class="zone-desc">Zona reaksi harga saat ini (3785.56)</div>
+                </div>
+                <div class="zone-box zone-demand">
+                    <div class="zone-header">
+                        <span class="zone-title">🟢 Intraday POI Demand (TP1–TP2)</span>
+                        <span class="zone-tag">TARGET</span>
+                    </div>
+                    <div class="zone-range" id="demandZone2">3767.50 - 3774.00</div>
+                    <div class="zone-desc">Area pertemuan EMA 21 & support terdekat</div>
+                </div>
+                <div class="zone-box zone-demand">
+                    <div class="zone-header">
+                        <span class="zone-title">🟢 Major POI Demand (TP3 Zone)</span>
+                        <span class="zone-tag">STRONG</span>
+                    </div>
+                    <div class="zone-range" id="demandZone1">3742.10 - 3754.80</div>
+                    <div class="zone-desc">Swing low demand utama pada chart MT5 M15</div>
+                </div>
+            </div>
+
+            <!-- CARD 4: LOT CALCULATOR & TELEGRAM -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">🧮 Risk Lot & Telegram Alert</div>
+                    <div class="card-badge badge-neutral" id="historyCount">0 Logs</div>
+                </div>
+                <div class="calc-inputs">
+                    <div class="calc-field">
+                        <label for="accountBalance">Modal Akun ($)</label>
+                        <input type="number" class="calc-input" id="accountBalance" value="1000" min="10" step="50">
+                    </div>
+                    <div class="calc-field">
+                        <label for="riskPercent">Risiko / Trade (%)</label>
+                        <input type="number" class="calc-input" id="riskPercent" value="1.0" min="0.1" max="20" step="0.1">
+                    </div>
+                </div>
+                <div class="level-row">
+                    <div class="level-label">💸 Risiko / Jarak SL</div>
+                    <div class="level-value" id="riskSummary">$10.00 / $9.94</div>
+                </div>
+                <div class="level-row" style="margin-bottom: 8px;">
+                    <div class="level-label">📦 Rekomendasi Lot</div>
+                    <div class="level-value level-lot" id="recommendedLot">0.01</div>
+                </div>
+                <div class="history-list" id="historyList"></div>
+                <button type="button" class="telegram-btn" id="sendTelegramBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+                    </svg>
+                    Kirim Sinyal ke Telegram
+                </button>
+                <div class="telegram-status" id="telegramStatus"></div>
+            </div>
+        </div>
+
+        <div class="settings-panel">
+            <div class="settings-title">⚙️ MT5 Quote, Indikator EMA & Telegram Settings</div>
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label class="setting-label" for="mt5Bid">MT5 Bid Price (SELL)</label>
+                    <input type="number" class="setting-input" id="mt5Bid" value="3785.56" step="0.01">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label" for="mt5Ask">MT5 Ask Price (BUY)</label>
+                    <input type="number" class="setting-input" id="mt5Ask" value="3785.94" step="0.01">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label" for="emaFast">EMA Fast (Default 9)</label>
+                    <input type="number" class="setting-input" id="emaFast" value="9" min="1" max="100">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label" for="emaSlow">EMA Slow (Default 21)</label>
+                    <input type="number" class="setting-input" id="emaSlow" value="21" min="1" max="100">
+                </div>
+                <div class="setting-item" style="grid-column: span 2;">
+                    <label class="setting-label" for="feedUrl">Live Feed URL (ws://, wss://, atau JSON http:// / https://)</label>
+                    <input type="text" class="setting-input" id="feedUrl" placeholder="Kosongkan untuk referensi MT5 di atas atau isi wss://... / https://...">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label" for="tgToken">Telegram Bot Token (Opsional)</label>
+                    <input type="password" class="setting-input" id="tgToken" placeholder="123456:ABC-DEF...">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label" for="tgChatId">Telegram Chat ID (Opsional)</label>
+                    <input type="text" class="setting-input" id="tgChatId" placeholder="-1001234567890">
+                </div>
+            </div>
+            <div class="feed-actions">
+                <button type="button" class="feed-btn" id="applyFeedBtn">Sync Harga MT5 / Feed</button>
+                <span class="feed-note" id="feedInfo">Mode: Referensi harga MT5 (Bid 3785.56 / Ask 3785.94)</span>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            <strong>⚠️ DISCLAIMER:</strong> Chart, indikator EMA 9/21, dan POI Supply/Demand pada aplikasi ini berfungsi untuk visualisasi dan analisis teknikal. Selalu kelola risiko dengan bijak sebelum membuka posisi.
+        </div>
+
+        <div class="footer">
+            XAUUSD Signal Dashboard • Ready for <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a>
+        </div>
+    </div>
+
+    <script>
+        const TF_CONFIG = {
+            M1:  { label: 'M1',  volScale: 0.45,  zoneScale: 0.55, slOffset: 5.50,  tp1: 4.50,  tp2: 9.00,  tp3: 14.50 },
+            M5:  { label: 'M5',  volScale: 0.72,  zoneScale: 0.78, slOffset: 7.50,  tp1: 6.50,  tp2: 13.00, tp3: 20.50 },
+            M15: { label: 'M15', volScale: 1.00,  zoneScale: 1.00, slOffset: 9.94,  tp1: 8.56,  tp2: 17.06, tp3: 27.56 },
+            H1:  { label: 'H1',  volScale: 1.55,  zoneScale: 1.45, slOffset: 14.50, tp1: 12.50, tp2: 24.00, tp3: 38.00 }
+        };
+
+        const state = {
+            timeframe: 'M15',
+            bid: 3785.56,
+            ask: 3785.94,
+            price: 3785.56,
+            openPrice: 3751.90,
+            seriesByTf: { M1: [], M5: [], M15: [], H1: [] },
+            ema9Series: [],
+            ema21Series: [],
+            ema9: 3780.40,
+            ema21: 3774.20,
+            signal: 'SELL',
+            prevSignal: 'SELL',
+            levels: {
+                entry: '3784.50 - 3787.50',
+                entryLow: 3784.50,
+                entryHigh: 3787.50,
+                sl: '3795.50',
+                tp1: '3777.00',
+                tp2: '3768.50',
+                tp3: '3758.00'
+            },
+            poi: {
+                supplyMajor: '3796.00 - 3805.60',
+                supplyActive: '3784.50 - 3790.20',
+                demandActive: '3767.50 - 3774.00',
+                demandMajor: '3742.10 - 3754.80',
+                supMajorRange: [3796.00, 3805.60],
+                supActiveRange: [3784.50, 3790.20],
+                demActiveRange: [3767.50, 3774.00],
+                demMajorRange: [3742.10, 3754.80]
+            },
+            chartToggles: {
+                ema: true,
+                poi: true,
+                levels: true
+            },
+            hoverIndex: null,
+            risk: {
+                slDistance: 9.94,
+                riskAmount: 10.00,
+                lot: 0.01
+            },
+            history: [],
+            ws: null,
+            wsConnected: false,
+            lastFeedPayload: null
+        };
+
+        function getMt5Inputs() {
+            const bidRaw = parseFloat(document.getElementById('mt5Bid').value);
+            const askRaw = parseFloat(document.getElementById('mt5Ask').value);
+            const bid = !Number.isNaN(bidRaw) && bidRaw > 0 ? Number(bidRaw.toFixed(2)) : state.bid;
+            const ask = !Number.isNaN(askRaw) && askRaw > 0 ? Number(askRaw.toFixed(2)) : Number((bid + 0.38).toFixed(2));
+            return { bid, ask };
+        }
+
+        function buildCandlesForTf(tfKey, targetClose) {
+            const cfg = TF_CONFIG[tfKey] || TF_CONFIG.M15;
+            const spanMove = 33.66 * cfg.volScale;
+            const startPrice = Number((targetClose - spanMove).toFixed(2));
+            const candles = [];
+            let prevClose = startPrice;
+
+            for (let i = 0; i < 48; i++) {
+                const progress = (i + 1) / 48;
+                const trendTarget = startPrice + (targetClose - startPrice) * progress;
+                const swing = (Math.sin(i * 0.52) * 3.8 + (Math.random() - 0.48) * 2.1) * cfg.volScale;
+                const open = Number(prevClose.toFixed(2));
+                const close = i === 47 ? targetClose : Number((trendTarget + swing).toFixed(2));
+                const wickUp = Number(((0.5 + Math.random() * 2.0) * cfg.volScale).toFixed(2));
+                const wickDn = Number(((0.5 + Math.random() * 2.0) * cfg.volScale).toFixed(2));
+                const high = Number((Math.max(open, close) + wickUp).toFixed(2));
+                const low = Number((Math.min(open, close) - wickDn).toFixed(2));
+
+                candles.push({ idx: i, open, high, low, close });
+                prevClose = close;
+            }
+            return { candles, openPrice: startPrice };
+        }
+
+        function seedAllTimeframes() {
+            const { bid } = getMt5Inputs();
+            state.price = bid;
+            Object.keys(TF_CONFIG).forEach((tfKey) => {
+                const built = buildCandlesForTf(tfKey, bid);
+                state.seriesByTf[tfKey] = built.candles;
+                if (tfKey === state.timeframe) {
+                    state.openPrice = built.openPrice;
+                }
+            });
+        }
+
+        function calcEMASeries(candles, period) {
+            if (!candles || candles.length === 0) return [];
+            const p = Math.max(1, Math.min(period, candles.length));
+            const k = 2 / (p + 1);
+            const series = [];
+            let ema = candles[0].close;
+            for (let i = 0; i < candles.length; i++) {
+                const c = candles[i].close;
+                ema = i === 0 ? c : c * k + ema * (1 - k);
+                series.push(Number(ema.toFixed(2)));
+            }
+            return series;
+        }
+
+        function updateLotCalculator() {
+            const balance = Math.max(0, parseFloat(document.getElementById('accountBalance').value) || 0);
+            const riskPct = Math.max(0, parseFloat(document.getElementById('riskPercent').value) || 0);
+            const slDist = Math.max(0.5, Math.abs(state.price - parseFloat(state.levels.sl)));
+
+            const riskAmount = balance * (riskPct / 100);
+            const rawLot = riskAmount / (slDist * 100);
+            const lot = rawLot < 0.01 ? 0.01 : Number((Math.floor(rawLot * 100) / 100).toFixed(2));
+
+            state.risk = { slDistance: slDist, riskAmount, lot };
+            document.getElementById('riskSummary').textContent = `$${riskAmount.toFixed(2)} / $${slDist.toFixed(2)}`;
+            document.getElementById('recommendedLot').textContent = lot.toFixed(2);
+        }
+
+        function getPartialLots(totalLot) {
+            const safeTotal = Math.max(0.01, Number(totalLot) || 0.01);
+            const tp1Lot = Math.max(0.01, Math.floor(safeTotal * 0.30 * 100) / 100);
+            const tp2Lot = Math.max(0.01, Math.floor(safeTotal * 0.30 * 100) / 100);
+            const remainder = Math.floor((safeTotal - tp1Lot - tp2Lot) * 100) / 100;
+            const tp3Lot = Math.max(0.01, remainder);
+
+            return {
+                tp1Lot: tp1Lot.toFixed(2),
+                tp2Lot: tp2Lot.toFixed(2),
+                tp3Lot: tp3Lot.toFixed(2)
+            };
+        }
+
+        function getBreakevenLevel(entryRange) {
+            const parts = String(entryRange).split('-').map(v => parseFloat(v.trim())).filter(n => !Number.isNaN(n));
+            if (parts.length >= 2) {
+                return ((parts[0] + parts[1]) / 2).toFixed(2);
+            }
+            return state.price.toFixed(2);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+        }
+
+        function pushHistory(sig, price, entry, sl, tp1) {
+            const timeStr = new Date().toLocaleTimeString('id-ID', { hour12: false });
+            state.history.unshift({ time: timeStr, tf: state.timeframe, sig, price: price.toFixed(2), entry, sl, tp1 });
+            if (state.history.length > 20) state.history.pop();
+
+            const listEl = document.getElementById('historyList');
+            listEl.innerHTML = state.history.map(item => {
+                const badgeClass = item.sig === 'BUY' ? 'badge-buy' : 'badge-sell';
+                return `
+                    <div class="history-item">
+                        <div>
+                            <span class="card-badge badge-neutral">${item.tf || state.timeframe}</span>
+                            <span class="card-badge ${badgeClass}" style="margin-left:4px;">${item.sig}</span>
+                            <strong style="margin-left:6px;font-family:'Courier New',monospace;">${item.price}</strong>
+                            <span style="margin-left:6px;color:var(--text-secondary);">SL ${item.sl} • TP1 ${item.tp1}</span>
+                        </div>
+                        <span class="history-time">${item.time}</span>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('historyCount').textContent = `${state.history.length} Logs`;
+        }
+
+        function setFeedStatus(mode, text, online = true) {
+            const dot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const sourceLabel = document.getElementById('priceSourceLabel');
+            const feedInfo = document.getElementById('feedInfo');
+
+            statusText.textContent = text;
+            dot.className = online ? 'status-dot' : 'status-dot offline';
+            sourceLabel.textContent = mode === 'live'
+                ? `XAUUSD Live Feed (${state.timeframe})`
+                : `XAUUSD Price (MT5 ${state.timeframe} Reference)`;
+            feedInfo.textContent = text;
+        }
+
+        function drawChart() {
+            const canvas = document.getElementById('xauChart');
+            const wrap = document.getElementById('chartWrap');
+            const candles = state.seriesByTf[state.timeframe] || [];
+            if (!canvas || !wrap || candles.length === 0) return;
+
+            const rect = wrap.getBoundingClientRect();
+            const width = Math.max(320, Math.floor(rect.width) || 720);
+            const height = Math.max(280, Math.floor(rect.height) || 360);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.style.width = `${width}px`;
+            canvas.style.height = `${height}px`;
+            if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const padLeft = 12;
+            const padRight = 72;
+            const padTop = 16;
+            const padBottom = 26;
+            const plotW = Math.max(80, width - padLeft - padRight);
+            const plotH = Math.max(100, height - padTop - padBottom);
+
+            ctx.fillStyle = '#0b0f14';
+            ctx.fillRect(0, 0, width, height);
+
+            const visibleCount = Math.min(48, candles.length);
+            const startIdx = candles.length - visibleCount;
+            const visCandles = candles.slice(startIdx);
+            const visEma9 = state.ema9Series.slice(startIdx);
+            const visEma21 = state.ema21Series.slice(startIdx);
+
+            const levelNums = [
+                parseFloat(state.levels.sl),
+                parseFloat(state.levels.tp1),
+                parseFloat(state.levels.tp2),
+                parseFloat(state.levels.tp3),
+                state.levels.entryLow,
+                state.levels.entryHigh,
+                ...state.poi.supMajorRange,
+                ...state.poi.supActiveRange,
+                ...state.poi.demActiveRange,
+                ...state.poi.demMajorRange
+            ].filter(n => !Number.isNaN(n));
+
+            let minVal = Math.min(...visCandles.map(c => c.low), ...(visEma21.length ? visEma21 : [state.price]));
+            let maxVal = Math.max(...visCandles.map(c => c.high), ...(visEma9.length ? visEma9 : [state.price]));
+
+            if (state.chartToggles.poi || state.chartToggles.levels) {
+                minVal = Math.min(minVal, ...levelNums);
+                maxVal = Math.max(maxVal, ...levelNums);
+            }
+
+            const span = Math.max(4, maxVal - minVal);
+            const yMin = minVal - span * 0.08;
+            const yMax = maxVal + span * 0.08;
+
+            const priceToY = (val) => padTop + (1 - (val - yMin) / (yMax - yMin)) * plotH;
+            const indexToX = (i) => padLeft + ((i + 0.5) / visibleCount) * plotW;
+
+            // Grid & harga kanan
+            ctx.strokeStyle = 'rgba(48, 54, 61, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.font = '11px "Courier New", monospace';
+            ctx.textAlign = 'left';
+
+            const rows = 6;
+            for (let r = 0; r <= rows; r++) {
+                const ratio = r / rows;
+                const priceTick = yMax - ratio * (yMax - yMin);
+                const y = padTop + ratio * plotH;
+
+                ctx.beginPath();
+                ctx.setLineDash([2, 3]);
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(padLeft + plotW, y);
+                ctx.stroke();
+
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#8b949e';
+                ctx.fillText(priceTick.toFixed(2), padLeft + plotW + 6, y + 4);
+            }
+
+            // POI Supply & Demand Zones
+            if (state.chartToggles.poi) {
+                const drawZone = (range, fill, border, label) => {
+                    const [lo, hi] = range;
+                    const yTop = priceToY(Math.max(lo, hi));
+                    const yBot = priceToY(Math.min(lo, hi));
+                    const h = Math.max(4, yBot - yTop);
+                    ctx.fillStyle = fill;
+                    ctx.fillRect(padLeft, yTop, plotW, h);
+                    ctx.strokeStyle = border;
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([4, 2]);
+                    ctx.strokeRect(padLeft, yTop, plotW, h);
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = border;
+                    ctx.font = 'bold 10px "Segoe UI", sans-serif';
+                    ctx.fillText(label, padLeft + 6, yTop + 12);
+                };
+
+                drawZone(state.poi.supMajorRange, 'rgba(246, 70, 93, 0.14)', 'rgba(246, 70, 93, 0.75)', 'POI SUPPLY MAJOR');
+                drawZone(state.poi.supActiveRange, 'rgba(246, 70, 93, 0.22)', 'rgba(246, 70, 93, 0.95)', 'POI SUPPLY ACTIVE');
+                drawZone(state.poi.demActiveRange, 'rgba(14, 203, 129, 0.20)', 'rgba(14, 203, 129, 0.90)', 'POI DEMAND ACTIVE');
+                drawZone(state.poi.demMajorRange, 'rgba(14, 203, 129, 0.13)', 'rgba(14, 203, 129, 0.70)', 'POI DEMAND MAJOR');
+            }
+
+            // Zona Entry, SL, TP1, TP2, TP3
+            if (state.chartToggles.levels) {
+                const eTop = priceToY(state.levels.entryHigh);
+                const eBot = priceToY(state.levels.entryLow);
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
+                ctx.fillRect(padLeft, Math.min(eTop, eBot), plotW, Math.max(4, Math.abs(eBot - eTop)));
+
+                const drawLevelLine = (valStr, color, text) => {
+                    const v = parseFloat(valStr);
+                    if (Number.isNaN(v)) return;
+                    const y = priceToY(v);
+                    ctx.beginPath();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.3;
+                    ctx.setLineDash([5, 3]);
+                    ctx.moveTo(padLeft, y);
+                    ctx.lineTo(padLeft + plotW, y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = color;
+                    ctx.font = 'bold 10px "Courier New", monospace';
+                    ctx.fillText(`${text} ${v.toFixed(2)}`, padLeft + plotW - 120, y - 3);
+                };
+
+                drawLevelLine(state.levels.sl, '#f6465d', 'SL');
+                drawLevelLine(state.levels.tp1, '#0ecb81', 'TP1');
+                drawLevelLine(state.levels.tp2, '#0ecb81', 'TP2');
+                drawLevelLine(state.levels.tp3, '#0ecb81', 'TP3');
+                ctx.fillStyle = '#facc15';
+                ctx.font = 'bold 10px "Courier New", monospace';
+                ctx.fillText(`ENTRY ${state.levels.entry}`, padLeft + 6, priceToY(state.levels.entryHigh) - 3);
+            }
+
+            // Candlestick
+            const candleW = Math.max(3, Math.min(11, (plotW / visibleCount) * 0.58));
+            visCandles.forEach((c, i) => {
+                const x = indexToX(i);
+                const yOpen = priceToY(c.open);
+                const yClose = priceToY(c.close);
+                const yHigh = priceToY(c.high);
+                const yLow = priceToY(c.low);
+                const bullish = c.close >= c.open;
+                const color = bullish ? '#0ecb81' : '#f6465d';
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(x, yHigh);
+                ctx.lineTo(x, yLow);
+                ctx.stroke();
+
+                const bodyTop = Math.min(yOpen, yClose);
+                const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+                ctx.fillStyle = color;
+                ctx.fillRect(x - candleW / 2, bodyTop, candleW, bodyH);
+            });
+
+            // EMA 9 & EMA 21
+            if (state.chartToggles.ema) {
+                const drawEmaLine = (series, color, width) => {
+                    if (!series || series.length === 0) return;
+                    ctx.beginPath();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = width;
+                    ctx.setLineDash([]);
+                    series.forEach((val, i) => {
+                        const x = indexToX(i);
+                        const y = priceToY(val);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.stroke();
+                };
+
+                drawEmaLine(visEma21, '#f59e0b', 1.8);
+                drawEmaLine(visEma9, '#38bdf8', 2.0);
+            }
+
+            // Label harga aktif di sisi kanan
+            const curY = priceToY(state.price);
+            ctx.fillStyle = '#f0b90b';
+            ctx.fillRect(padLeft + plotW, curY - 9, padRight - 4, 18);
+            ctx.fillStyle = '#000000';
+            ctx.font = 'bold 11px "Courier New", monospace';
+            ctx.fillText(state.price.toFixed(2), padLeft + plotW + 4, curY + 4);
+
+            // Crosshair hover/tap
+            if (state.hoverIndex !== null && state.hoverIndex >= 0 && state.hoverIndex < visCandles.length) {
+                const c = visCandles[state.hoverIndex];
+                const hx = indexToX(state.hoverIndex);
+                const hy = priceToY(c.close);
+
+                ctx.strokeStyle = 'rgba(230, 237, 243, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(hx, padTop);
+                ctx.lineTo(hx, padTop + plotH);
+                ctx.moveTo(padLeft, hy);
+                ctx.lineTo(padLeft + plotW, hy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const e9 = visEma9[state.hoverIndex] ?? state.ema9;
+                const e21 = visEma21[state.hoverIndex] ?? state.ema21;
+                document.getElementById('chartHoverInfo').textContent =
+                    `TF ${state.timeframe} • Bar #${state.hoverIndex + 1} • O:${c.open.toFixed(2)} H:${c.high.toFixed(2)} L:${c.low.toFixed(2)} C:${c.close.toFixed(2)} | EMA9:${e9.toFixed(2)} EMA21:${e21.toFixed(2)}`;
+            }
+
+            ctx.fillStyle = '#8b949e';
+            ctx.font = '10px "Courier New", monospace';
+            ctx.fillText(`XAUUSD ${state.timeframe} History`, padLeft, height - 8);
+            ctx.fillText('Now (MT5)', padLeft + plotW - 62, height - 8);
+
+            ctx.restore();
+        }
+
+        function normalizeFeedData(raw) {
+            const data = Array.isArray(raw) ? raw[raw.length - 1] : raw;
+            if (!data || typeof data !== 'object') return null;
+
+            const bid = parseFloat(data.bid);
+            const ask = parseFloat(data.ask);
+            const price = parseFloat(data.price ?? data.last ?? data.bid ?? data.close);
+            if (Number.isNaN(price) || price <= 0) return null;
+
+            const indicators = data.indicators && typeof data.indicators === 'object' ? data.indicators : {};
+            const emaFast = parseFloat(indicators.emaFast ?? data.emaFast ?? data.ema9);
+            const emaSlow = parseFloat(indicators.emaSlow ?? data.emaSlow ?? data.ema21);
+            const rawSignal = String(data.signal ?? '').toUpperCase();
+            const signal = ['BUY', 'SELL'].includes(rawSignal) ? rawSignal : null;
+
+            return {
+                bid: !Number.isNaN(bid) && bid > 0 ? Number(bid.toFixed(2)) : Number(price.toFixed(2)),
+                ask: !Number.isNaN(ask) && ask > 0 ? Number(ask.toFixed(2)) : Number((price + 0.38).toFixed(2)),
+                price: Number(price.toFixed(2)),
+                signal,
+                emaFast: !Number.isNaN(emaFast) ? emaFast : null,
+                emaSlow: !Number.isNaN(emaSlow) ? emaSlow : null,
+                levels: data.levels || {},
+                zones: data.zones || {}
+            };
+        }
+
+        function applyTickData(tick, sourceType = 'sim') {
+            const emaFastP = parseInt(document.getElementById('emaFast').value, 10) || 9;
+            const emaSlowP = parseInt(document.getElementById('emaSlow').value, 10) || 21;
+            const tfCfg = TF_CONFIG[state.timeframe] || TF_CONFIG.M15;
+
+            document.getElementById('emaFastLabel').textContent = emaFastP;
+            document.getElementById('emaSlowLabel').textContent = emaSlowP;
+            document.getElementById('chartHeading').textContent = `📉 XAUUSD ${state.timeframe} Chart — EMA 9/21, POI Supply/Demand & Trade Levels`;
+            document.getElementById('chartTfBadge').textContent = `TF ${state.timeframe}`;
+            document.getElementById('poiTfBadge').textContent = `MT5 ${state.timeframe} POI`;
+
+            if (typeof tick.bid === 'number') state.bid = tick.bid;
+            if (typeof tick.ask === 'number') state.ask = tick.ask;
+            state.price = tick.price;
+
+            // Update candle untuk semua timeframe
+            Object.keys(TF_CONFIG).forEach((tfKey) => {
+                const scale = TF_CONFIG[tfKey].volScale;
+                const list = state.seriesByTf[tfKey] || [];
+                const last = list[list.length - 1];
+                const open = last ? last.close : state.price;
+                const close = state.price;
+                const high = Number((Math.max(open, close) + (0.4 + Math.random() * 1.2) * scale).toFixed(2));
+                const low = Number((Math.min(open, close) - (0.4 + Math.random() * 1.2) * scale).toFixed(2));
+                list.push({ idx: list.length, open: Number(open.toFixed(2)), high, low, close });
+                if (list.length > 96) list.shift();
+                state.seriesByTf[tfKey] = list;
+            });
+
+            const activeCandles = state.seriesByTf[state.timeframe] || [];
+            state.ema9Series = calcEMASeries(activeCandles, emaFastP);
+            state.ema21Series = calcEMASeries(activeCandles, emaSlowP);
+
+            const ema9Val = tick.emaFast ?? state.ema9Series[state.ema9Series.length - 1] ?? state.price;
+            const ema21Val = tick.emaSlow ?? state.ema21Series[state.ema21Series.length - 1] ?? state.price;
+            state.ema9 = ema9Val;
+            state.ema21 = ema21Val;
+
+            // Zona POI Supply & Demand disesuaikan skala timeframe
+            const zs = tfCfg.zoneScale;
+            const supMajorLow = Number((state.price + 10.44 * zs).toFixed(2));
+            const supMajorHigh = Number((state.price + 20.04 * zs).toFixed(2));
+            const supActLow = Number((state.price - 1.06 * zs).toFixed(2));
+            const supActHigh = Number((state.price + 4.64 * zs).toFixed(2));
+            const demActLow = Number((state.price - 18.06 * zs).toFixed(2));
+            const demActHigh = Number((state.price - 11.56 * zs).toFixed(2));
+            const demMajorLow = Number((state.price - 43.46 * zs).toFixed(2));
+            const demMajorHigh = Number((state.price - 30.76 * zs).toFixed(2));
+
+            state.poi.supMajorRange = [supMajorLow, supMajorHigh];
+            state.poi.supActiveRange = [supActLow, supActHigh];
+            state.poi.demActiveRange = [demActLow, demActHigh];
+            state.poi.demMajorRange = [demMajorLow, demMajorHigh];
+
+            state.poi.supplyMajor = tick.zones?.supply1 || `${supMajorLow.toFixed(2)} - ${supMajorHigh.toFixed(2)}`;
+            state.poi.supplyActive = tick.zones?.supply2 || `${supActLow.toFixed(2)} - ${supActHigh.toFixed(2)}`;
+            state.poi.demandActive = tick.zones?.demand2 || `${demActLow.toFixed(2)} - ${demActHigh.toFixed(2)}`;
+            state.poi.demandMajor = tick.zones?.demand1 || `${demMajorLow.toFixed(2)} - ${demMajorHigh.toFixed(2)}`;
+
+            document.getElementById('supplyZone1').textContent = state.poi.supplyMajor;
+            document.getElementById('supplyZone2').textContent = state.poi.supplyActive;
+            document.getElementById('demandZone2').textContent = state.poi.demandActive;
+            document.getElementById('demandZone1').textContent = state.poi.demandMajor;
+
+            const activeSignal = tick.signal || (state.price >= supActLow ? 'SELL' : (ema9Val >= ema21Val ? 'BUY' : 'SELL'));
+            state.signal = activeSignal;
+
+            const diff = state.price - state.openPrice;
+            const pct = state.openPrice > 0 ? (diff / state.openPrice) * 100 : 0;
+            const spreadDollars = Math.max(0, state.ask - state.bid);
+            const spreadPts = Math.round(spreadDollars * 100);
+
+            document.getElementById('currentPrice').textContent = state.price.toFixed(2);
+            const changeEl = document.getElementById('priceChange');
+            changeEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)} (${diff >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
+            changeEl.className = `price-change ${diff >= 0 ? 'up' : 'down'}`;
+
+            document.getElementById('mt5QuoteMeta').textContent =
+                `Bid: ${state.bid.toFixed(2)} • Ask: ${state.ask.toFixed(2)} • Spread: ${spreadPts} pts ($${spreadDollars.toFixed(2)})`;
+            document.getElementById('ema9TopBadge').textContent = `EMA ${emaFastP}: ${ema9Val.toFixed(2)}`;
+            document.getElementById('ema21TopBadge').textContent = `EMA ${emaSlowP}: ${ema21Val.toFixed(2)}`;
+
+            const entrySpan = Number((1.5 * zs).toFixed(2));
+            if (state.signal === 'SELL') {
+                const entryLow = Number((state.price - entrySpan * 0.5).toFixed(2));
+                const entryHigh = Number((state.price + entrySpan * 1.2).toFixed(2));
+                const sl = tick.levels?.sl !== undefined ? Number(tick.levels.sl).toFixed(2) : (state.price + tfCfg.slOffset).toFixed(2);
+                const tp1 = tick.levels?.tp1 !== undefined ? Number(tick.levels.tp1).toFixed(2) : (state.price - tfCfg.tp1).toFixed(2);
+                const tp2 = tick.levels?.tp2 !== undefined ? Number(tick.levels.tp2).toFixed(2) : (state.price - tfCfg.tp2).toFixed(2);
+                const tp3 = tick.levels?.tp3 !== undefined ? Number(tick.levels.tp3).toFixed(2) : (state.price - tfCfg.tp3).toFixed(2);
+
+                state.levels = {
+                    entry: tick.levels?.entry || `${entryLow.toFixed(2)} - ${entryHigh.toFixed(2)}`,
+                    entryLow,
+                    entryHigh,
+                    sl,
+                    tp1,
+                    tp2,
+                    tp3
+                };
+
+                document.getElementById('currentSignal').innerHTML = '<span style="color: var(--sell-color);">▼ SELL (POI SUPPLY)</span>';
+                document.getElementById('poiProximityMeta').textContent = `TF ${state.timeframe} • Harga menguji POI Supply • Target TP1–TP3`;
+                document.getElementById('signalBadge').textContent = 'SELL SETUP';
+                document.getElementById('signalBadge').className = 'card-badge badge-sell';
+            } else {
+                const entryLow = Number((state.price - entrySpan * 1.2).toFixed(2));
+                const entryHigh = Number((state.price + entrySpan * 0.5).toFixed(2));
+                const sl = tick.levels?.sl !== undefined ? Number(tick.levels.sl).toFixed(2) : (state.price - tfCfg.slOffset).toFixed(2);
+                const tp1 = tick.levels?.tp1 !== undefined ? Number(tick.levels.tp1).toFixed(2) : (state.price + tfCfg.tp1).toFixed(2);
+                const tp2 = tick.levels?.tp2 !== undefined ? Number(tick.levels.tp2).toFixed(2) : (state.price + tfCfg.tp2).toFixed(2);
+                const tp3 = tick.levels?.tp3 !== undefined ? Number(tick.levels.tp3).toFixed(2) : (state.price + tfCfg.tp3).toFixed(2);
+
+                state.levels = {
+                    entry: tick.levels?.entry || `${entryLow.toFixed(2)} - ${entryHigh.toFixed(2)}`,
+                    entryLow,
+                    entryHigh,
+                    sl,
+                    tp1,
+                    tp2,
+                    tp3
+                };
+
+                document.getElementById('currentSignal').innerHTML = '<span style="color: var(--buy-color);">▲ BUY (POI DEMAND)</span>';
+                document.getElementById('poiProximityMeta').textContent = `TF ${state.timeframe} • Harga memantul POI Demand • Target TP1–TP3`;
+                document.getElementById('signalBadge').textContent = 'BUY SETUP';
+                document.getElementById('signalBadge').className = 'card-badge badge-buy';
+            }
+
+            document.getElementById('entryPrice').textContent = state.levels.entry;
+            document.getElementById('slPrice').textContent = state.levels.sl;
+            document.getElementById('tp1Price').textContent = state.levels.tp1;
+            document.getElementById('tp2Price').textContent = state.levels.tp2;
+            document.getElementById('tp3Price').textContent = state.levels.tp3;
+
+            document.getElementById('chartLevelSummary').textContent =
+                `Entry: ${state.levels.entry} | SL: ${state.levels.sl} | TP1: ${state.levels.tp1} | TP2: ${state.levels.tp2} | TP3: ${state.levels.tp3}`;
+
+            document.getElementById('ema9Value').textContent = ema9Val.toFixed(2);
+            document.getElementById('ema21Value').textContent = ema21Val.toFixed(2);
+            const dist9 = state.price - ema9Val;
+            const dist21 = state.price - ema21Val;
+            const emaGap = ema9Val - ema21Val;
+
+            document.getElementById('ema9DistText').textContent = `Jarak ke harga: ${dist9 >= 0 ? '+' : ''}${dist9.toFixed(2)}`;
+            document.getElementById('ema9SlopeText').textContent = `Posisi: ${dist9 >= 0 ? 'Harga di atas EMA 9' : 'Harga di bawah EMA 9'}`;
+            document.getElementById('ema21DistText').textContent = `Jarak ke harga: ${dist21 >= 0 ? '+' : ''}${dist21.toFixed(2)}`;
+            document.getElementById('ema21SpreadText').textContent = `Gap EMA 9/21: ${emaGap >= 0 ? '+' : ''}${emaGap.toFixed(2)}`;
+
+            const crossBadge = document.getElementById('emaCrossBadge');
+            const crossStatus = document.getElementById('emaCrossStatus');
+            if (emaGap >= 0) {
+                crossBadge.textContent = 'GOLDEN CROSS';
+                crossBadge.className = 'card-badge badge-buy';
+                crossStatus.textContent = `⚡ EMA ${emaFastP} di atas EMA ${emaSlowP} (+${emaGap.toFixed(2)} pts) — Pantau reaksi POI Supply`;
+            } else {
+                crossBadge.textContent = 'DEATH CROSS';
+                crossBadge.className = 'card-badge badge-sell';
+                crossStatus.textContent = `⚡ EMA ${emaFastP} di bawah EMA ${emaSlowP} (${emaGap.toFixed(2)} pts) — Tekanan turun menuju POI Demand`;
+            }
+
+            updateLotCalculator();
+
+            if (state.signal !== state.prevSignal || state.history.length === 0) {
+                pushHistory(state.signal, state.price, state.levels.entry, state.levels.sl, state.levels.tp1);
+                state.prevSignal = state.signal;
+            }
+
+            if (sourceType === 'live') {
+                setFeedStatus('live', 'Live Feed Connected', true);
+            }
+
+            drawChart();
+        }
+
+        function runMt5FallbackTick() {
+            const { bid, ask } = getMt5Inputs();
+            const jitter = (Math.random() - 0.5) * 0.40;
+            const liveBid = Number((bid + jitter).toFixed(2));
+            const spreadGap = Math.max(0.10, ask - bid);
+            const liveAsk = Number((liveBid + spreadGap).toFixed(2));
+            const activePrice = state.signal === 'BUY' ? liveAsk : liveBid;
+
+            applyTickData({
+                bid: liveBid,
+                ask: liveAsk,
+                price: activePrice
+            }, 'sim');
+        }
+
+        async function fetchJsonFeed(url) {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            const normalized = normalizeFeedData(json);
+            if (!normalized) throw new Error('Invalid JSON payload');
+            state.lastFeedPayload = normalized;
+            applyTickData(normalized, 'live');
+        }
+
+        function connectWebSocketFeed(url) {
+            if (state.ws) {
+                state.ws.close();
+                state.ws = null;
+            }
+            state.wsConnected = false;
+            setFeedStatus('sim', 'Connecting WebSocket...', true);
+
+            try {
+                const socket = new WebSocket(url);
+                state.ws = socket;
+
+                socket.onopen = () => {
+                    state.wsConnected = true;
+                    setFeedStatus('live', 'WebSocket Live', true);
+                };
+
+                socket.onmessage = (event) => {
+                    try {
+                        const parsed = JSON.parse(event.data);
+                        const normalized = normalizeFeedData(parsed);
+                        if (normalized) {
+                            state.lastFeedPayload = normalized;
+                            applyTickData(normalized, 'live');
+                        }
+                    } catch (_) {}
+                };
+
+                socket.onerror = () => {
+                    state.wsConnected = false;
+                    setFeedStatus('sim', 'WS Error • MT5 Fallback', false);
+                };
+
+                socket.onclose = () => {
+                    state.wsConnected = false;
+                    setFeedStatus('sim', 'WS Closed • MT5 Fallback', false);
+                };
+            } catch (_) {
+                state.wsConnected = false;
+                setFeedStatus('sim', 'Invalid WS URL • MT5 Fallback', false);
+            }
+        }
+
+        function initFeedConnection() {
+            const url = document.getElementById('feedUrl').value.trim();
+
+            if (!url) {
+                if (state.ws) {
+                    state.ws.close();
+                    state.ws = null;
+                }
+                state.wsConnected = false;
+                state.lastFeedPayload = null;
+                seedAllTimeframes();
+                setFeedStatus('sim', 'MT5 Price Sync Active', true);
+                runMt5FallbackTick();
+                return;
+            }
+
+            if (url.startsWith('ws://') || url.startsWith('wss://')) {
+                connectWebSocketFeed(url);
+            } else if (url.startsWith('http://') || url.startsWith('https://')) {
+                if (state.ws) {
+                    state.ws.close();
+                    state.ws = null;
+                }
+                state.wsConnected = false;
+                fetchJsonFeed(url).catch(() => {
+                    setFeedStatus('sim', 'JSON Poll Failed • MT5 Fallback', false);
+                    runMt5FallbackTick();
+                });
+            } else {
+                setFeedStatus('sim', 'Unsupported URL • MT5 Fallback', false);
+                runMt5FallbackTick();
+            }
+        }
+
+        function tickSimulation() {
+            const url = document.getElementById('feedUrl').value.trim();
+
+            if (!url) {
+                setFeedStatus('sim', 'MT5 Price Sync Active', true);
+                runMt5FallbackTick();
+                return;
+            }
+
+            if (url.startsWith('ws://') || url.startsWith('wss://')) {
+                if (state.wsConnected && state.lastFeedPayload) {
+                    applyTickData(state.lastFeedPayload, 'live');
+                } else {
+                    if (!state.ws || state.ws.readyState === WebSocket.CLOSED) {
+                        connectWebSocketFeed(url);
+                    }
+                    runMt5FallbackTick();
+                }
+                return;
+            }
+
+            if (url.startsWith('http://') || url.startsWith('https://')) {
+                fetchJsonFeed(url).catch(() => {
+                    setFeedStatus('sim', 'JSON Poll Failed • MT5 Fallback', false);
+                    runMt5FallbackTick();
+                });
+                return;
+            }
+
+            runMt5FallbackTick();
+        }
+
+        async function sendTelegramSignal() {
+            const statusEl = document.getElementById('telegramStatus');
+            const token = document.getElementById('tgToken').value.trim();
+            const chatId = document.getElementById('tgChatId').value.trim();
+            const partials = getPartialLots(state.risk.lot);
+            const beLevel = getBreakevenLevel(state.levels.entry);
+
+            const message = [
+                `📊 *XAUUSD SIGNAL (${state.signal} • ${state.timeframe})*`,
+                `💰 Price: *${state.price.toFixed(2)}* (Bid ${state.bid.toFixed(2)} / Ask ${state.ask.toFixed(2)})`,
+                `📈 EMA 9: *${state.ema9.toFixed(2)}* | EMA 21: *${state.ema21.toFixed(2)}*`,
+                `🧱 POI Supply: *${state.poi.supplyActive}*`,
+                `🧱 POI Demand: *${state.poi.demandActive}*`,
+                `🎯 Zona Entry: *${state.levels.entry}*`,
+                `🛑 SL: *${state.levels.sl}*`,
+                `✅ TP1: *${state.levels.tp1}* — Close 30% (*${partials.tp1Lot} lot*)`,
+                `✅ TP2: *${state.levels.tp2}* — Close 30% (*${partials.tp2Lot} lot*)`,
+                `✅ TP3: *${state.levels.tp3}* — Close 40% (*${partials.tp3Lot} lot*)`,
+                `🛡️ Rule: Once TP1 is hit, move SL to Breakeven (*${beLevel}*)`
+            ].join('
+');
+
+            if (!token || !chatId) {
+                statusEl.style.color = 'var(--accent-gold)';
+                statusEl.textContent = 'Isi Bot Token & Chat ID terlebih dahulu untuk mengirim ke Telegram.';
+                return;
+            }
+
+            statusEl.style.color = 'var(--text-secondary)';
+            statusEl.textContent = 'Mengirim sinyal ke Telegram...';
+
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: chatId,
+                        text: message,
+                        parse_mode: 'Markdown'
+                    })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    statusEl.style.color = 'var(--buy-color)';
+                    statusEl.textContent = 'Sinyal berhasil dikirim ke Telegram.';
+                } else {
+                    statusEl.style.color = 'var(--sell-color)';
+                    statusEl.textContent = `Gagal: ${data.description || 'Periksa token & chat ID'}`;
+                }
+            } catch (err) {
+                statusEl.style.color = 'var(--sell-color)';
+                statusEl.textContent = 'Error jaringan atau blokir CORS saat memanggil Telegram API.';
+            }
+        }
+
+        function setTimeframe(tf) {
+            if (!TF_CONFIG[tf]) return;
+            state.timeframe = tf;
+            state.hoverIndex = null;
+
+            document.querySelectorAll('.tf-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tf === tf);
+            });
+
+            const { bid } = getMt5Inputs();
+            const built = buildCandlesForTf(tf, bid);
+            state.seriesByTf[tf] = built.candles;
+            state.openPrice = built.openPrice;
+
+            applyTickData({
+                bid: state.bid,
+                ask: state.ask,
+                price: state.price
+            }, state.wsConnected ? 'live' : 'sim');
+        }
+
+        function bindToggle(btnId, key) {
+            document.getElementById(btnId).addEventListener('click', (e) => {
+                state.chartToggles[key] = !state.chartToggles[key];
+                e.currentTarget.classList.toggle('active', state.chartToggles[key]);
+                drawChart();
+            });
+        }
+
+        const canvasEl = document.getElementById('xauChart');
+        canvasEl.addEventListener('mousemove', (e) => {
+            const rect = canvasEl.getBoundingClientRect();
+            const padLeft = 12;
+            const padRight = 72;
+            const plotW = Math.max(10, rect.width - padLeft - padRight);
+            const candles = state.seriesByTf[state.timeframe] || [];
+            const visCount = Math.min(48, candles.length);
+            const relX = e.clientX - rect.left - padLeft;
+            const idx = Math.floor((relX / plotW) * visCount);
+            state.hoverIndex = idx >= 0 && idx < visCount ? idx : null;
+            drawChart();
+        });
+        canvasEl.addEventListener('mouseleave', () => {
+            state.hoverIndex = null;
+            drawChart();
+        });
+
+        document.querySelectorAll('.tf-btn').forEach(btn => {
+            btn.addEventListener('click', () => setTimeframe(btn.dataset.tf));
+        });
+
+        bindToggle('btnShowEma', 'ema');
+        bindToggle('btnShowPoi', 'poi');
+        bindToggle('btnShowLevels', 'levels');
+
+        document.getElementById('sendTelegramBtn').addEventListener('click', sendTelegramSignal);
+        document.getElementById('applyFeedBtn').addEventListener('click', initFeedConnection);
+        ['mt5Bid', 'mt5Ask'].forEach(id => {
+            document.getElementById(id).addEventListener('change', initFeedConnection);
+        });
+        ['emaFast', 'emaSlow'].forEach(id => {
+            document.getElementById(id).addEventListener('change', tickSimulation);
+        });
+        ['accountBalance', 'riskPercent'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateLotCalculator);
+        });
+        window.addEventListener('resize', drawChart);
+
+        seedAllTimeframes();
+        updateClock();
+        tickSimulation();
+        setInterval(updateClock, 1000);
+        setInterval(tickSimulation, 3000);
+    </script>
+</body>
+</html>
