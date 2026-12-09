@@ -3,10 +3,40 @@ name: Send Telegram Signal
 on:
   workflow_dispatch:
     inputs:
-      message:
-        description: "Pesan sinyal XAUUSD"
+      side:
+        description: "Arah sinyal (BUY atau SELL)"
         required: false
-        default: "Test sinyal XAUUSD dari GitHub Actions."
+        default: "BUY"
+        type: string
+      entry:
+        description: "Harga Entry XAUUSD"
+        required: false
+        default: "2650.00"
+        type: string
+      sl:
+        description: "Stop Loss (SL)"
+        required: false
+        default: "2642.00"
+        type: string
+      tp1:
+        description: "Take Profit 1 (TP1)"
+        required: false
+        default: "2658.00"
+        type: string
+      tp2:
+        description: "Take Profit 2 (TP2)"
+        required: false
+        default: "2665.00"
+        type: string
+      tp3:
+        description: "Take Profit 3 (TP3)"
+        required: false
+        default: "2675.00"
+        type: string
+      note:
+        description: "Catatan tambahan (opsional, misal EMA 9/21 & S&D)"
+        required: false
+        default: "EMA 9/21 & zona S&D terkonfirmasi"
         type: string
   schedule:
     - cron: "0 * * * *"
@@ -15,23 +45,48 @@ jobs:
   send-telegram:
     runs-on: ubuntu-latest
     steps:
-      - name: Send message to Telegram bot
+      - name: Send XAUUSD signal to Telegram bot
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          CUSTOM_MSG: ${{ github.event.inputs.message }}
+          SIDE: ${{ github.event.inputs.side }}
+          ENTRY: ${{ github.event.inputs.entry }}
+          SL: ${{ github.event.inputs.sl }}
+          TP1: ${{ github.event.inputs.tp1 }}
+          TP2: ${{ github.event.inputs.tp2 }}
+          TP3: ${{ github.event.inputs.tp3 }}
+          NOTE: ${{ github.event.inputs.note }}
         run: |
           if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
-            echo "Error: Secret token atau chat ID kosong."
+            echo "Error: TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID kosong."
             exit 1
           fi
-          MSG="${CUSTOM_MSG:-Update sinyal dari Muji-trader}"
+
+          SIGNAL_SIDE="${SIDE:-BUY}"
+          SIGNAL_ENTRY="${ENTRY:--}"
+          SIGNAL_SL="${SL:--}"
+          SIGNAL_TP1="${TP1:--}"
+          SIGNAL_TP2="${TP2:--}"
+          SIGNAL_TP3="${TP3:--}"
+          SIGNAL_NOTE="${NOTE:-Sinyal XAUUSD Muji-trader}"
+
+          MSG=$(cat <<EOF
+🚨 SINYAL XAUUSD (${SIGNAL_SIDE})
+• Entry: ${SIGNAL_ENTRY}
+• SL: ${SIGNAL_SL}
+• TP1: ${SIGNAL_TP1}
+• TP2: ${SIGNAL_TP2}
+• TP3: ${SIGNAL_TP3}
+• Catatan: ${SIGNAL_NOTE}
+EOF
+)
+
           curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
             -d "chat_id=${CHAT_ID}" \
             --data-urlencode "text=${MSG}" | grep -q '"ok":true' || {
-            echo "Gagal mengirim pesan ke Telegram."
+            echo "Gagal mengirim sinyal ke Telegram."
             exit 1
           }
-          echo "Pesan berhasil dikirim ke Telegram."
-          
+
+          echo "Sinyal XAUUSD berhasil dikirim ke Telegram."
           
