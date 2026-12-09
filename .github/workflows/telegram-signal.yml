@@ -69,3 +69,4 @@ jobs:
             exit 1
           }
           echo "Sinyal XAUUSD berhasil dikirim."
+          
