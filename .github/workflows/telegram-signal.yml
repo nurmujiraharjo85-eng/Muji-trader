@@ -1,0 +1,39 @@
+name: Send Telegram Signal
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "Pesan sinyal atau notifikasi XAUUSD"
+        required: false
+        default: "Test sinyal XAUUSD dari GitHub Actions (Muji-trader)."
+        type: string
+  schedule:
+    - cron: "0 * * * *"
+
+jobs:
+  send-telegram:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send message to Telegram bot
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CUSTOM_MSG: ${{ github.event.inputs.message }}
+        run: |
+          if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
+            echo "Error: TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum diset di Secrets."
+            exit 1
+          fi
+
+          TEXT="${CUSTOM_MSG:-Update sinyal dari workflow Muji-trader}"
+
+          curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${TEXT}" | grep -q '"ok":true' || {
+            echo "Gagal mengirim pesan ke Telegram."
+            exit 1
+          }
+
+          echo "Pesan berhasil dikirim ke Telegram."
+          
