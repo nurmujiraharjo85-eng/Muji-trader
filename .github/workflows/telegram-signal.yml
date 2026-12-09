@@ -1,3 +1,4 @@
+
 name: Send Telegram Signal
 
 on:
@@ -20,8 +21,8 @@ jobs:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           CUSTOM_MSG: ${{ github.event.inputs.message }}
-        run: |if [ -z
-           "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
+        run: |
+          if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
             echo "Error: TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum diset di Secrets."
             exit 1
           fi
