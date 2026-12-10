@@ -56,17 +56,30 @@ jobs:
           TP2: ${{ github.event.inputs.tp2 }}
           TP3: ${{ github.event.inputs.tp3 }}
           NOTE: ${{ github.event.inputs.note }}
-        run: |
-          if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
-            echo "Error: Secret token atau chat ID kosong."
-            exit 1
-          fi
-          MSG="XAUUSD ${SIDE:-BUY} | Entry: ${ENTRY:--} | SL: ${SL:--} | TP1: ${TP1:--} | TP2: ${TP2:--} | TP3: ${TP3:--} | Note: ${NOTE:--}"
-          curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
-            -d "chat_id=${CHAT_ID}" \
-            --data-urlencode "text=${MSG}" | grep -q '"ok":true' || {
-            echo "Gagal mengirim sinyal ke Telegram."
-            exit 1
-          }
-          echo "Sinyal XAUUSD berhasil dikirim."
-          
+              run: |
+        if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
+          echo "Error: Secret token atau chat ID kosong."
+          exit 1
+        fi
+
+        if [ -z "$ENTRY" ] || [ -z "$SL" ] || [ -z "$TP1" ]; then
+          echo "Skip: Data sinyal (ENTRY/SL/TP1) kosong, tidak dikirim ke Telegram."
+          exit 0
+        fi
+
+        SIDE_VAL="${SIDE:-BUY}"
+        TP2_VAL="${TP2:--}"
+        TP3_VAL="${TP3:--}"
+        NOTE_VAL="${NOTE:--}"
+
+        MSG="XAUUSD ${SIDE_VAL} | Entry: ${ENTRY} | SL: ${SL} | TP1: ${TP1} | TP2: ${TP2_VAL} | TP3: ${TP3_VAL} | Note: ${NOTE_VAL}"
+
+        curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+          -d "chat_id=${CHAT_ID}" \
+          --data-urlencode "text=${MSG}" | grep -q '"ok":true' || {
+          echo "Gagal mengirim sinyal ke Telegram."
+          exit 1
+        }
+
+        echo "Sinyal XAUUSD berhasil dikirim."
+        
